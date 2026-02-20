@@ -87,6 +87,40 @@
     });
   }
 
+  function getColIndex(cell: Element): number {
+    const parent = cell.parentElement;
+    if (!parent) return -1;
+    const cls = cell.matches('.verse-col') ? '.verse-col' : '.section-heading-text';
+    let idx = 0;
+    for (const child of parent.children) {
+      if (child === cell) return idx;
+      if (child.matches(cls)) idx++;
+    }
+    return -1;
+  }
+
+  function blockSiblingColumns(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    const cell = target.closest('.verse-col, .section-heading-text');
+    if (!cell) return;
+    const colIndex = getColIndex(cell);
+    if (colIndex === -1) return;
+    const grid = cell.closest('.verse-grid');
+    if (!grid) return;
+
+    for (const el of grid.querySelectorAll('.verse-col, .section-heading-text')) {
+      if (getColIndex(el) !== colIndex) {
+        el.classList.add('col-select-blocked');
+      }
+    }
+  }
+
+  function unblockColumns(): void {
+    for (const el of document.querySelectorAll('.col-select-blocked')) {
+      el.classList.remove('col-select-blocked');
+    }
+  }
+
   onMount(() => {
     const onKeydown = (event: KeyboardEvent): void => {
       if (!$editMode) return;
@@ -102,6 +136,8 @@
     };
 
     window.addEventListener('keydown', onKeydown);
+    document.addEventListener('mousedown', blockSiblingColumns);
+    document.addEventListener('mouseup', unblockColumns);
 
     void (async () => {
       try {
@@ -120,6 +156,9 @@
 
     return () => {
       window.removeEventListener('keydown', onKeydown);
+      document.removeEventListener('mousedown', blockSiblingColumns);
+      document.removeEventListener('mouseup', unblockColumns);
+      unblockColumns();
     };
   });
 
