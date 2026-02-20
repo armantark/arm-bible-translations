@@ -38,17 +38,19 @@
 - `bun run check`  — Run svelte-check for type errors
 - `bun run import` — One-time DOCX import (python3)
 
-## Branching Strategy
+## Branching & Commit Strategy
 
-Three distinct branch categories exist and must never be conflated:
+All work happens on **`main`** unless a feature branch is needed for multi-session engineering tasks.
 
-- **`main`** — the perpetual integration branch. Receives all changes that should be permanently part of the codebase. Every completed unit of work — including UI hotfixes, CSS refinements, and infrastructure changes — must be committed directly to `main` (or merged into it via PR) before any downstream branch picks them up. No work lives on `main` in progress; it is always in a releasable state.
+- **`main`** — the perpetual integration branch. Code changes AND translation data changes both live here, but are **always committed separately** (see commit discipline below).
 
-- **Feature branches** (e.g. `feature/search`, `feature/export-docx`) — scoped development branches for discrete, potentially multi-session engineering tasks. They diverge from `main`, accumulate commits for the duration of their feature, and are merged back to `main` via PR upon completion. They must not carry translation data changes.
+- **Feature branches** (e.g. `feature/search`, `feature/export-docx`) — scoped development branches for discrete, potentially multi-session engineering tasks. They diverge from `main`, accumulate commits for the duration of their feature, and are merged back to `main` via PR upon completion.
 
-- **Translation branches** (e.g. `translation-2025-02-18`) — short-lived working branches for active translation sessions. They are named by date, diverge from `main` at session start, and accumulate edits to `data/*.json` files only. When a translation session ends, the branch is committed and merged (or PR'd) into `main`. They must not carry UI/code changes — any UI fixes discovered during a translation session are committed to `main` first, then merged down into the translation branch before continuing.
+### Commit discipline (enforced by `.cursor/rules/git-commit-discipline.mdc`)
 
-**Hotfix rule:** UI, CSS, and logic fixes discovered at any time — including mid-translation-session — go to `main` immediately. The translation branch is then fast-forward merged with `main` to receive them before the translation session resumes.
+- **Code commits**: stage only `src/`, `memory-bank/`, config files, etc. — never `data/*.json`. Always use explicit `git add <files>`, never `git add .` or `git add -A`.
+- **Translation commits**: stage only `data/*.json`, only when the user explicitly requests it. Use clear commit messages (e.g. "Update Genesis translation progress").
+- This keeps `git log data/genesis.json` as a clean translation-only history that can be rolled back independently from code changes.
 
 ## Constraints
 - Must preserve Unicode Armenian text faithfully.

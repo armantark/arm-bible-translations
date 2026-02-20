@@ -1,0 +1,23 @@
+---
+description: Rules for git staging and committing — translation data vs code must always be separate commits
+globs: 
+alwaysApply: true
+---
+
+# Git Commit Discipline: Separate Code from Translation Data
+
+All work happens on `main` (or feature branches for large features). Translation data and code/config changes are **always committed separately**.
+
+## Rules
+
+1. **Code commits** — when committing UI, logic, CSS, config, memory-bank, or any non-translation change:
+   - Stage only the specific files that changed (e.g. `git add src/App.svelte src/app.css`)
+   - **NEVER** stage `data/*.json` files in a code commit
+   - **NEVER** use `git add .` or `git add -A` — always stage files explicitly
+
+2. **Translation commits** — only when the user explicitly requests it (e.g. "commit the translation", "save translation progress"):
+   - Stage only `data/*.json` files
+   - Use a commit message like `Update [book] translation progress` or similar
+   - Do **not** bundle code changes into a translation commit
+
+3. **Why**: The user needs independent git history for translation data so they can roll back, diff, and track translation progress separately from code evolution. `git log data/genesis.json` should show only translation work.
