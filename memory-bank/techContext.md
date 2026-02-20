@@ -52,11 +52,20 @@ Three distinct branch categories exist and must never be conflated:
 
 ## Constraints
 - Must preserve Unicode Armenian text faithfully.
-- No heavy frameworks beyond Svelte.
+- No heavy frameworks beyond Svelte (SvelteKit planned for future, see below).
 - Local-first: all data persists to filesystem JSON files.
+- Editing model: local-only via git contributors. No multi-user editing, no auth system, no database for editing.
 - IDE linter shows Svelte 5 rune warnings; `svelte-check` passes cleanly.
 - All user-facing copy must come from locale files; avoid hardcoded UI strings.
 - **`:global()` is not valid CSS outside Svelte `<style>` blocks.** All edit-mode selectors in `app.css` must use plain `.edit-mode` descendant combinators, not `:global(.edit-mode)`, which browsers silently discard.
+
+## Planned Migration: SvelteKit (future, not yet started)
+When ready for public deployment, the app will migrate from plain Svelte SPA to **SvelteKit** to gain:
+- File-based routing with deep-linkable URLs per book/chapter/verse
+- SSR for social media link previews (Open Graph metadata) and faster first-paint
+- Single-verse shareable pages
+- Possible future: API routes for a lightweight database if multi-translation hosting becomes needed
+- The Svelte component code, stores, and data model carry over with minimal changes; the migration is primarily structural (adding `+page.svelte` route files and `+page.server.ts` load functions).
 
 ## Interaction/State Patterns
 - All book-content mutations route through `stores.ts` helpers so undo snapshots and autosave stay consistent.

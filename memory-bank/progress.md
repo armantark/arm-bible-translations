@@ -68,6 +68,15 @@
 - Isaiah content merged into Wisdom of Solomon (DOCX structural mismatch).
 - Export-to-DOCX feature for print workflow.
 
+## Future (post-stabilization, pre-public-launch)
+- **SvelteKit migration** — move from plain Svelte SPA to SvelteKit for:
+  - Deep-linkable routes with translation in the path (e.g. `/ashkharhapar/genesis/1`, `/english/genesis/1/1`)
+  - Single-verse pages for easy sharing
+  - Scroll-to-verse on page load when URL targets a specific verse
+  - Open Graph metadata per route for rich link previews (Discord, Facebook, iMessage, etc.)
+  - SSR for link preview crawlers and faster first-paint (SEO is nice-to-have, not primary)
+- **Multi-translation hosting** (maybe) — if the site becomes a community hub for many Bible translations, evaluate adding a lightweight database. Deferred until/unless scope grows beyond single-translation JSON files.
+
 ## Known Issues
 - IDE linter shows Svelte 5 rune warnings (`$state`, `$props`, etc.) — these are false positives; `svelte-check` passes cleanly.
 - Book count mismatch between Armenian (5) and English (6) DOCX files — Isaiah missing from Armenian side.

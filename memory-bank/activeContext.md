@@ -146,7 +146,9 @@ Editor now supports per-word footnotes with corrected word anchoring, drag-and-d
 
 ## Active Decisions
 - JSON data files remain the source of truth.
-- Edit mode stays client-toggle for now; auth is still required before deployment.
+- Edit mode stays client-toggle for now; production lockdown via env-var flag is planned (no auth system needed).
+- **Editing model is local-only:** a small group of contributors edit locally via git. No simultaneous multi-user editing, no auth system, no database for editing.
+- **Community contributions** come via GitHub issues/PRs for technical contributors, or an email/report button for non-technical users.
 - Footnotes are word-anchored and language-specific.
 - Default footnote UI mode is tooltip.
 - Classical column can remain partially empty for manual fill-in.
@@ -177,3 +179,21 @@ Editor now supports per-word footnotes with corrected word anchoring, drag-and-d
     - Decision deferred until current UI/behavior work stabilizes; no immediate migration planned.
 - Consider custom Armenian hyphenation strategy if browser-native support remains insufficient.
 - Consider export-to-DOCX tooling with word-anchored footnote round-trip.
+
+## Future Architecture: SvelteKit Migration (not urgent — "when ready to go public")
+When the project is ready for public deployment, migrate from plain Svelte SPA to **SvelteKit** for the following capabilities:
+
+1. **Deep-linkable routes** — file-based routing where the translation/language is always part of the path:
+   - `/:translation/:book/:chapter` — e.g. `/ashkharhapar/genesis/1`, `/english/genesis/1`, `/krapar/genesis/1`
+   - `/:translation/:book/:chapter/:verse` — single-verse page for sharing, e.g. `/ashkharhapar/genesis/1/1`
+   - `/` — landing page (translation picker or default)
+   - `/about`, `/contribute` — static info pages
+2. **Scroll-to-verse on load** — when a URL targets a specific verse, the page scrolls directly to it.
+3. **Open Graph / social media metadata** — proper `<meta>` tags per route so link previews in Discord, Facebook, iMessage, etc. show the actual verse text, book name, and translation info instead of a generic app title. This is the primary motivation.
+4. **SSR (Server-Side Rendering)** — SvelteKit renders full HTML server-side so:
+   - Link previews work (crawlers see real content, not an empty JS shell).
+   - SEO is a bonus but not the primary driver; discovery is expected via word-of-mouth and church/seminary promotion, not Google search.
+   - First-paint is faster on slow devices.
+5. **Possible future: multi-translation hosting** — if the site grows into a community project hosting many small Bible translations, a lightweight database (SQLite via Turso, or Postgres) may be justified. Decision deferred; JSON files work for the current single-translation scope.
+
+**What stays the same:** local-only editing model, git-based workflow, no auth system, no simultaneous editing, JSON as source of truth for the current translation.
