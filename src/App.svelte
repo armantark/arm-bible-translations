@@ -11,11 +11,15 @@
     currentChapter,
     bookData,
     editMode,
+    showClassical,
+    showArmenian,
+    showEnglish,
     locale,
     undoLatest,
     redoLatest,
     applyBookOrderPreference,
   } from './lib/stores';
+  import type { UILanguage } from './lib/types';
   import { fetchBooks, fetchBook } from './lib/api';
 
   let loading = $state(true);
@@ -123,6 +127,115 @@
     }
   }
 
+  function activeColumnLang(): UILanguage {
+    const langs: UILanguage[] = [];
+    if ($showClassical) langs.push('classical');
+    if ($showArmenian) langs.push('armenian');
+    if ($showEnglish) langs.push('english');
+
+    const blocked = document.querySelector('.verse-grid .col-select-blocked');
+    if (!blocked) return langs[0] ?? 'english';
+
+    const row = blocked.closest('.verse-row');
+    if (!row) return langs[0] ?? 'english';
+    const cols = Array.from(row.querySelectorAll<HTMLElement>(':scope > .verse-col'));
+    const activeIdx = cols.findIndex((c) => !c.classList.contains('col-select-blocked'));
+    return langs[activeIdx >= 0 ? activeIdx : 0] ?? 'english';
+  }
+
+  function extractVerseText(verseTextEl: Element): string {
+    const clone = verseTextEl.cloneNode(true) as HTMLElement;
+    for (const el of clone.querySelectorAll('.copy-verse-btn, .fn-sup')) {
+      el.remove();
+    }
+    if (verseTextEl.classList.contains('poetry-text')) {
+      const lines = clone.querySelectorAll('.poetry-line');
+      if (lines.length > 0) {
+        return Array.from(lines)
+          .map((l) => (l.textContent ?? '').trim())
+          .join('\n');
+      }
+    }
+    return (clone.textContent ?? '').replace(/\s+/g, ' ').trim();
+  }
+
+  function onVerseCopy(event: ClipboardEvent): void {
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+
+    const range = sel.getRangeAt(0);
+    const ancestor = range.commonAncestorContainer;
+    const ancestorEl =
+      ancestor instanceof HTMLElement ? ancestor : ancestor.parentElement;
+    if (!ancestorEl) return;
+
+    const grid =
+      ancestorEl.closest('.verse-grid') ??
+      ancestorEl.querySelector('.verse-grid');
+    if (!grid) return;
+
+    const allRows = Array.from(grid.querySelectorAll('.verse-row'));
+    const selectedRows = allRows.filter((row) => sel.containsNode(row, true));
+    if (selectedRows.length === 0) return;
+
+    const lang = activeColumnLang();
+    const langIdx = [
+      $showClassical ? 'classical' : null,
+      $showArmenian ? 'armenian' : null,
+      $showEnglish ? 'english' : null,
+    ]
+      .filter((l): l is string => l !== null)
+      .indexOf(lang);
+    const colIdx = langIdx >= 0 ? langIdx : 0;
+
+    const verses: { num: number; text: string; isPoetry: boolean; hasIndent: boolean }[] = [];
+    for (const row of selectedRows) {
+      const cols = row.querySelectorAll(':scope > .verse-col');
+      const col = cols[colIdx];
+      if (!col) continue;
+
+      const numEl = col.querySelector('.verse-number');
+      const num = numEl ? parseInt(numEl.textContent ?? '0', 10) : 0;
+
+      const textEl = col.querySelector('.verse-text');
+      if (!textEl) continue;
+
+      const text = extractVerseText(textEl);
+      if (!text || text === '\u00A0') continue;
+
+      verses.push({
+        num,
+        text,
+        isPoetry: textEl.classList.contains('poetry-text'),
+        hasIndent: textEl.classList.contains('first-line-indent'),
+      });
+    }
+    if (verses.length === 0) return;
+
+    const parts: string[] = [];
+    for (let i = 0; i < verses.length; i++) {
+      const v = verses[i];
+      const needsNewline = i > 0 && (v.isPoetry || v.hasIndent);
+      if (needsNewline) {
+        parts.push('\n' + v.text);
+      } else {
+        parts.push(v.text);
+      }
+    }
+    const body = parts.join(' ').replace(/ \n/g, '\n').trim();
+
+    const bookName = $bookData?.name?.[lang] ?? $bookData?.name?.english ?? '';
+    const chapter = $currentChapter;
+    const first = verses[0].num;
+    const last = verses[verses.length - 1].num;
+    const verseRange = first === last ? `${first}` : `${first}-${last}`;
+    const citation = bookName ? ` --${bookName} ${chapter}:${verseRange}` : '';
+
+    const formatted = `\u201C${body}\u201D${citation}`;
+    event.preventDefault();
+    event.clipboardData?.setData('text/plain', formatted);
+  }
+
   onMount(() => {
     const onKeydown = (event: KeyboardEvent): void => {
       if (!$editMode) return;
@@ -139,6 +252,7 @@
 
     window.addEventListener('keydown', onKeydown);
     document.addEventListener('mousedown', onColumnMouseDown);
+    document.addEventListener('copy', onVerseCopy);
 
     void (async () => {
       try {
@@ -158,6 +272,7 @@
     return () => {
       window.removeEventListener('keydown', onKeydown);
       document.removeEventListener('mousedown', onColumnMouseDown);
+      document.removeEventListener('copy', onVerseCopy);
       unblockColumns();
     };
   });

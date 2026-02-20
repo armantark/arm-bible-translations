@@ -801,6 +801,8 @@ body {
   display: inline-flex;
   align-items: center;
   z-index: 1;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .copy-verse-btn .material-symbols-outlined {
