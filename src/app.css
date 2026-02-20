@@ -731,6 +731,11 @@ body {
   flex-direction: column;
 }
 
+.col-select-blocked {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
 /* ── Verse cells ───────────────────────────────────────────────── */
 
 .verse-cell {
