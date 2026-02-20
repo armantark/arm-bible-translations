@@ -99,7 +99,15 @@
     return -1;
   }
 
-  function blockSiblingColumns(event: MouseEvent): void {
+  function unblockColumns(): void {
+    for (const el of document.querySelectorAll('.col-select-blocked')) {
+      el.classList.remove('col-select-blocked');
+    }
+  }
+
+  function onColumnMouseDown(event: MouseEvent): void {
+    unblockColumns();
+
     const target = event.target as HTMLElement;
     const cell = target.closest('.verse-col, .section-heading-text');
     if (!cell) return;
@@ -112,12 +120,6 @@
       if (getColIndex(el) !== colIndex) {
         el.classList.add('col-select-blocked');
       }
-    }
-  }
-
-  function unblockColumns(): void {
-    for (const el of document.querySelectorAll('.col-select-blocked')) {
-      el.classList.remove('col-select-blocked');
     }
   }
 
@@ -136,8 +138,7 @@
     };
 
     window.addEventListener('keydown', onKeydown);
-    document.addEventListener('mousedown', blockSiblingColumns);
-    document.addEventListener('mouseup', unblockColumns);
+    document.addEventListener('mousedown', onColumnMouseDown);
 
     void (async () => {
       try {
@@ -156,8 +157,7 @@
 
     return () => {
       window.removeEventListener('keydown', onKeydown);
-      document.removeEventListener('mousedown', blockSiblingColumns);
-      document.removeEventListener('mouseup', unblockColumns);
+      document.removeEventListener('mousedown', onColumnMouseDown);
       unblockColumns();
     };
   });
