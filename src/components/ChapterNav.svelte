@@ -3,6 +3,7 @@
     chapterNumbers,
     currentChapter,
     bookData,
+    uiLanguage,
     locale,
     editMode,
     addChapter,
@@ -97,6 +98,7 @@
         <button
           class="chapter-btn"
           class:active={$currentChapter === num}
+          class:english-caps={$uiLanguage === 'english'}
           onclick={() => selectChapter(num)}
         >
           {$locale.chapter} {num}

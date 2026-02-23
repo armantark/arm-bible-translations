@@ -1,6 +1,22 @@
 # Progress
 
 ## Completed
+- Copy quotation mark handling + Armenian format options completed:
+  - English copy converts inner double quotes to single quotes.
+  - Armenian/Classical copy has new guillemet style toggle (default: outer `«»`, inner `‹›`; alternate: outer `""`, inner `«»`).
+  - Options panel groups Armenian copy settings under "Armenian copying format" header.
+- Chapter nav buttons minimalized (icon-only, no background, hover color change only).
+- Book titles rendered in all caps everywhere (header nav + chapter view).
+- Chapter-flip navigation controls completed:
+  - Previous/next arrow buttons at top and bottom of text scroll area.
+  - Cross-book chapter traversal (wraps to adjacent book at boundaries).
+  - Requested-chapter handoff during book switch for correct landing chapter.
+- Copy behavior + selector typography update completed:
+  - Fixed column-language mismatch during copy across different visible-column combinations.
+  - Copy now respects true partial highlights (no whole-verse forcing) and includes selected section headings.
+  - Clipboard output removes UI-only tokens/artifacts and keeps poetry line breaks.
+  - Armenian citation chapter numerals option (default ON).
+  - Sidebar/chapter selectors use serif typography; English selector labels in ALL CAPS.
 - Manual non-poetry indent editing implemented:
   - Added per-verse first-line indent controls in edit mode (decrease/reset/increase).
   - Controls update `VerseItem.firstLineIndent` directly through store mutation helpers.
@@ -62,6 +78,7 @@
 ## Remaining
 - **Search** — search by word and search by verse across all books.
 - **Production edit lockdown** — env-var flag (`VITE_EDIT_ENABLED`) to disable edit mode UI and close all write API endpoints for public deployment; local dev retains full editing.
+- **Footnote multi-word anchoring** — allow footnotes to anchor to a phrase (multiple consecutive words) instead of a single word.
 - End-to-end editing test in browser (browser MCP not connected for automated test).
 - Locale placeholder translations remain in non-English locale files (poetry strings at minimum).
 - Genesis Chapter 10 has empty content (placeholder in source DOCX).

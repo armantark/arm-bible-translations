@@ -4,6 +4,29 @@
 Editor now supports per-word footnotes with corrected word anchoring, drag-and-drop reordering (books/chapters/content/footnotes), snapshot undo/redo (Cmd/Ctrl+Z), add chapter/book controls, corner X delete buttons for verses/headings, clause-based poetry layout with hanging indents, imported DOCX paragraph indent metadata (`indentLevel` + `firstLineIndent`), and updated poetry/FAB/sidebar UX fixes. UI copy remains centralized/localized. App builds cleanly.
 
 ## Recent Changes
+- **Copy quotation mark handling + Armenian format options:**
+  - English copy: double quotation marks inside verse text are converted to single quotes; outer wrapper stays as smart double quotes `"...'inner'..."`.
+  - Armenian/Classical copy: new radio toggle in Options under "Armenian copying format" header:
+    - Default (`guillemets`): outer wrapper is `«...»`, inner `«...»` in text downgrade to single `‹...›`.
+    - Alternate (`smartQuotes`): outer wrapper is `"..."`, inner `«...»` stays as-is (previous behavior).
+  - Armenian chapter numerals checkbox grouped under the same "Armenian copying format" header.
+  - New store `armenianCopyQuoteStyle` (type `ArmenianQuoteStyle = 'guillemets' | 'smartQuotes'`, default `'guillemets'`).
+- **Chapter nav buttons minimalized:**
+  - Stripped text labels from previous/next chapter buttons; now icon-only (`arrow_back` / `arrow_forward`).
+  - No background or border; hover only changes icon color (muted → primary).
+  - Added `arrow_back` and `arrow_forward` to `icon_names` in Google Fonts Material Symbols stylesheet.
+- **Book titles all caps everywhere:**
+  - Added `text-transform: uppercase` + `letter-spacing: 0.04em` to `.header-title` (top nav) and `.book-title` (chapter view heading).
+- **Chapter arrow navigators added (top + bottom of chapter scroll):**
+  - Added previous/next chapter buttons at both the top and bottom of `.chapter-scroll`.
+  - Navigation crosses book boundaries (next from last chapter → first chapter of next book, etc.).
+  - Added `requestChapterOnBookSwitch()` / `consumeRequestedChapterOnBookSwitch()` store helpers for cross-book chapter handoff.
+- **Selection copy pipeline rewritten (on `main`):**
+  - Copy uses range intersections per selected column cell, fixing language mismatch bugs.
+  - Partial selections copy only highlighted text; section headings included when highlighted.
+  - Copy cleanup removes UI artifacts (`content_copy`, verse numbers, footnote markers/tools).
+  - Armenian chapter numeral citation option added (default ON).
+  - Sidebar book and chapter selectors use serif typography; English labels render in ALL CAPS.
 - **Manual non-poetry indent editing + mode-toggle location preservation added (on `main`):**
   - Added per-verse first-line indent controls in edit mode (`-`, reset value, `+`) that update `VerseItem.firstLineIndent` in 0.5em steps, clamped to safe range.
   - Controls are intentionally disabled for poetry verses; poetry indentation remains governed by poetry-specific logic.
@@ -172,6 +195,7 @@ Editor now supports per-word footnotes with corrected word anchoring, drag-and-d
   3. Validate reorder undo behavior interactively in browser across content/chapter/footnote DnD.
   4. Consider extending first-line indent controls into richer USFM-like per-line controls (`q1/q2/q3`) as an advanced editorial override.
   5. Translate remaining locale placeholders (poetry strings and other TODO markers in `armenian.ts` and `classical.ts`).
+  6. **Footnote multi-word anchoring** — footnotes should be able to select/anchor to a phrase (multiple consecutive words) rather than a single word only. Minor feature enhancement.
 - **Deferred architecture idea (later project):**
   - Evaluate styling strategy for agentic coding ergonomics:
     - Keep plain CSS and modularize `src/app.css` into feature-focused files first.

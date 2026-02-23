@@ -24,9 +24,17 @@ export interface LocaleStrings {
   footnoteModeTooltip: string;
   footnoteModeSuperscript: string;
   footnoteModeTooltipHelp: string;
+  armenianCopyFormatHeader: string;
+  armenianCitationNumerals: string;
+  armenianCitationNumeralsHelp: string;
+  armenianQuoteStyleLabel: string;
+  armenianQuoteStyleGuillemets: string;
+  armenianQuoteStyleSmartQuotes: string;
 
   chapter: string;
   chapters: string;
+  previousChapter: string;
+  nextChapter: string;
 
   columnClassical: string;
   columnArmenian: string;

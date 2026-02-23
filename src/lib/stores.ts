@@ -20,6 +20,7 @@ export const books = writable<BookSummary[]>([]);
 export const currentBookId = writable<string | null>(null);
 export const currentChapter = writable<number>(1);
 export const bookData = writable<BookData | null>(null);
+const requestedChapterOnBookSwitch = writable<number | null>(null);
 
 /* ── Column visibility ── */
 
@@ -41,6 +42,10 @@ export const locale = derived(uiLanguage, ($uiLanguage) => getLocale($uiLanguage
 
 export const showOptions = writable<boolean>(false);
 export const footnoteDisplayMode = writable<FootnoteDisplayMode>('tooltip');
+export const citationArmenianChapterNumerals = writable<boolean>(true);
+
+export type ArmenianQuoteStyle = 'guillemets' | 'smartQuotes';
+export const armenianCopyQuoteStyle = writable<ArmenianQuoteStyle>('guillemets');
 
 /* ── Save/undo status ── */
 
@@ -110,6 +115,16 @@ export function applyBookOrderPreference(list: BookSummary[]): BookSummary[] {
   } catch {
     return list;
   }
+}
+
+export function requestChapterOnBookSwitch(chapterNumber: number): void {
+  requestedChapterOnBookSwitch.set(chapterNumber);
+}
+
+export function consumeRequestedChapterOnBookSwitch(): number | null {
+  const next = get(requestedChapterOnBookSwitch);
+  requestedChapterOnBookSwitch.set(null);
+  return next;
 }
 
 function renumberVerses(content: ChapterItem[]): ChapterItem[] {

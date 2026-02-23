@@ -91,6 +91,7 @@
         <button
           class="sidebar-item"
           class:active={$currentBookId === book.id}
+          class:english-caps={$uiLanguage === 'english'}
           onclick={() => selectBook(book.id)}
         >
           {bookDisplayName(book.name, $uiLanguage)}

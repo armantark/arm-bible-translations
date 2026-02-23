@@ -76,6 +76,7 @@ When ready for public deployment, the app will migrate from plain Svelte SPA to 
 - Sortable UI uses `SortableItem.svelte` with `useSortable` from `@dnd-kit-svelte/svelte`.
 - Sidebar book ordering preference is persisted in `localStorage` under `armenian-bible-book-order`.
 - Edit-mode toggles in `App.svelte` preserve reading position using a captured `data-content-index` anchor + relative offset restoration after layout updates.
+- Cross-book chapter navigation uses a requested-chapter handoff (`requestChapterOnBookSwitch` / `consumeRequestedChapterOnBookSwitch`) so async book loads can land on a non-default chapter when flipping across book boundaries.
 
 ## Data Notes
 - Footnotes are per-language and per-word:

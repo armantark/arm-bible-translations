@@ -1,5 +1,7 @@
 <script lang="ts">
   import {
+    books,
+    currentBookId,
     bookData,
     currentChapterData,
     currentChapter,
@@ -19,6 +21,7 @@
     setChapterPoetry,
     setSectionPoetry,
     toggleVersePoetry,
+    requestChapterOnBookSwitch,
   } from '../lib/stores';
   import { isHeading, isVerse, bookDisplayName } from '../lib/types';
   import { DragDropProvider } from '@dnd-kit-svelte/svelte';
@@ -197,6 +200,62 @@
     if (fromIndex === null || toIndex === null || fromIndex === toIndex) return;
     reorderContent($currentChapter, fromIndex, toIndex);
   }
+
+  interface ChapterTarget {
+    bookId: string;
+    chapter: number;
+  }
+
+  function chapterTarget(direction: 'previous' | 'next'): ChapterTarget | null {
+    if (!$bookData || !$currentBookId) return null;
+    const chapters = $bookData.chapters;
+    if (chapters.length === 0) return null;
+
+    const currentIdx = chapters.findIndex((chapter) => chapter.number === $currentChapter);
+    if (currentIdx === -1) return null;
+
+    if (direction === 'previous') {
+      if (currentIdx > 0) {
+        return { bookId: $currentBookId, chapter: chapters[currentIdx - 1]!.number };
+      }
+      const bookIdx = $books.findIndex((book) => book.id === $currentBookId);
+      if (bookIdx <= 0) return null;
+      const prevBook = $books[bookIdx - 1];
+      if (!prevBook) return null;
+      return { bookId: prevBook.id, chapter: Math.max(1, prevBook.chapterCount) };
+    }
+
+    if (currentIdx < chapters.length - 1) {
+      return { bookId: $currentBookId, chapter: chapters[currentIdx + 1]!.number };
+    }
+    const bookIdx = $books.findIndex((book) => book.id === $currentBookId);
+    if (bookIdx === -1 || bookIdx >= $books.length - 1) return null;
+    const nextBook = $books[bookIdx + 1];
+    if (!nextBook) return null;
+    return { bookId: nextBook.id, chapter: 1 };
+  }
+
+  let previousChapterTarget = $derived(chapterTarget('previous'));
+  let nextChapterTarget = $derived(chapterTarget('next'));
+
+  function scrollChapterToTop(): void {
+    const scroller = document.querySelector('.chapter-scroll');
+    if (scroller instanceof HTMLElement) {
+      scroller.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function navigateToChapter(target: ChapterTarget | null): void {
+    if (!target) return;
+    if (target.bookId === $currentBookId) {
+      currentChapter.set(target.chapter);
+      scrollChapterToTop();
+      return;
+    }
+    requestChapterOnBookSwitch(target.chapter);
+    currentBookId.set(target.bookId);
+    requestAnimationFrame(scrollChapterToTop);
+  }
 </script>
 
 {#if $currentChapterData && $bookData}
@@ -270,6 +329,29 @@
   </div>
 
   <div class="chapter-scroll">
+    <div class="chapter-jump-nav chapter-jump-nav-top">
+      <button
+        class="chapter-jump-btn"
+        type="button"
+        onclick={() => navigateToChapter(previousChapterTarget)}
+        disabled={!previousChapterTarget}
+        title={$locale.previousChapter}
+        aria-label={$locale.previousChapter}
+      >
+        <span class="material-symbols-outlined chapter-jump-icon" aria-hidden="true">arrow_back</span>
+      </button>
+      <button
+        class="chapter-jump-btn"
+        type="button"
+        onclick={() => navigateToChapter(nextChapterTarget)}
+        disabled={!nextChapterTarget}
+        title={$locale.nextChapter}
+        aria-label={$locale.nextChapter}
+      >
+        <span class="material-symbols-outlined chapter-jump-icon" aria-hidden="true">arrow_forward</span>
+      </button>
+    </div>
+
     <div class="verse-grid">
     {#if $editMode}
       <div class="add-row">
@@ -337,6 +419,29 @@
         {/if}
       {/each}
     </DragDropProvider>
+    </div>
+
+    <div class="chapter-jump-nav chapter-jump-nav-bottom">
+      <button
+        class="chapter-jump-btn"
+        type="button"
+        onclick={() => navigateToChapter(previousChapterTarget)}
+        disabled={!previousChapterTarget}
+        title={$locale.previousChapter}
+        aria-label={$locale.previousChapter}
+      >
+        <span class="material-symbols-outlined chapter-jump-icon" aria-hidden="true">arrow_back</span>
+      </button>
+      <button
+        class="chapter-jump-btn"
+        type="button"
+        onclick={() => navigateToChapter(nextChapterTarget)}
+        disabled={!nextChapterTarget}
+        title={$locale.nextChapter}
+        aria-label={$locale.nextChapter}
+      >
+        <span class="material-symbols-outlined chapter-jump-icon" aria-hidden="true">arrow_forward</span>
+      </button>
     </div>
   </div>
 {/if}

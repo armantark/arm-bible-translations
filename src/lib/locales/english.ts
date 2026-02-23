@@ -22,9 +22,17 @@ export const ENGLISH_LOCALE: LocaleStrings = {
   footnoteModeTooltip: 'Tooltip (default)',
   footnoteModeSuperscript: 'Superscript numbers',
   footnoteModeTooltipHelp: 'Tooltip mode keeps the text cleaner in interactive reading.',
+  armenianCopyFormatHeader: 'Armenian copying format',
+  armenianCitationNumerals: 'Use Armenian chapter numerals in citation',
+  armenianCitationNumeralsHelp: 'When enabled, Armenian citations use Armenian chapter numerals.',
+  armenianQuoteStyleLabel: 'Quotation mark style',
+  armenianQuoteStyleGuillemets: '\u00AB\u2026\u2039\u2026\u203A\u2026\u00BB',
+  armenianQuoteStyleSmartQuotes: '\u201C\u2026\u00AB\u2026\u00BB\u2026\u201D',
 
   chapter: 'Chapter',
   chapters: 'Chapters',
+  previousChapter: 'Previous chapter',
+  nextChapter: 'Next chapter',
 
   columnClassical: 'Classical Armenian',
   columnArmenian: 'Armenian',

@@ -23,9 +23,17 @@ export const ARMENIAN_LOCALE: LocaleStrings = {
   footnoteModeSuperscript: 'Վերին թիւեր',
   footnoteModeTooltipHelp:
     'Յուշման տարբերակը ընթերցանութեան ընթացքին բնագիրը աւելի մաքուր կը պահէ:',
+  armenianCopyFormatHeader: 'Armenian copying format', // TODO: translate
+  armenianCitationNumerals: 'Use Armenian chapter numerals in citation', // TODO: translate
+  armenianCitationNumeralsHelp: 'When enabled, Armenian citations use Armenian chapter numerals.', // TODO: translate
+  armenianQuoteStyleLabel: 'Quotation mark style', // TODO: translate
+  armenianQuoteStyleGuillemets: '\u00AB\u2026\u2039\u2026\u203A\u2026\u00BB', // TODO: translate
+  armenianQuoteStyleSmartQuotes: '\u201C\u2026\u00AB\u2026\u00BB\u2026\u201D', // TODO: translate
 
   chapter: 'Գլուխ',
   chapters: 'Գլուխներ',
+  previousChapter: 'Previous chapter', // TODO: translate
+  nextChapter: 'Next chapter', // TODO: translate
 
   columnClassical: 'Գրաբար',
   columnArmenian: 'Հայերէն',

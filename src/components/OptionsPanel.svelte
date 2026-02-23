@@ -3,7 +3,10 @@
     showOptions,
     locale,
     footnoteDisplayMode,
+    citationArmenianChapterNumerals,
+    armenianCopyQuoteStyle,
   } from '../lib/stores';
+  import type { ArmenianQuoteStyle } from '../lib/stores';
 </script>
 
 {#if $showOptions}
@@ -47,6 +50,43 @@
         <span>{$locale.footnoteModeSuperscript}</span>
       </label>
       <p class="option-help">{$locale.footnoteModeTooltipHelp}</p>
+    </div>
+
+    <div class="option-group">
+      <p class="option-label">{$locale.armenianCopyFormatHeader}</p>
+
+      <p class="option-sublabel">{$locale.armenianQuoteStyleLabel}</p>
+      <label class="option-radio">
+        <input
+          type="radio"
+          name="armenian-quote-style"
+          value="guillemets"
+          checked={$armenianCopyQuoteStyle === 'guillemets'}
+          onchange={() => armenianCopyQuoteStyle.set('guillemets')}
+        />
+        <span>{$locale.armenianQuoteStyleGuillemets}</span>
+      </label>
+      <label class="option-radio">
+        <input
+          type="radio"
+          name="armenian-quote-style"
+          value="smartQuotes"
+          checked={$armenianCopyQuoteStyle === 'smartQuotes'}
+          onchange={() => armenianCopyQuoteStyle.set('smartQuotes')}
+        />
+        <span>{$locale.armenianQuoteStyleSmartQuotes}</span>
+      </label>
+
+      <label class="option-radio" style="margin-top: 8px;">
+        <input
+          type="checkbox"
+          checked={$citationArmenianChapterNumerals}
+          onchange={(e) =>
+            citationArmenianChapterNumerals.set((e.currentTarget as HTMLInputElement).checked)}
+        />
+        <span>{$locale.armenianCitationNumerals}</span>
+      </label>
+      <p class="option-help">{$locale.armenianCitationNumeralsHelp}</p>
     </div>
   </div>
 {/if}
